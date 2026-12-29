@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>devzone : votre plateforme de développement, sur votre machine</title>
+<meta name="description" content="devzone installe GitLab, Nexus, Argo CD et Grafana sur votre machine, avec une seule connexion et une console pour tout gérer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;font-weight:600 700;font-stretch:112%;font-display:swap;src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'Hanken Grotesk';font-weight:400 600;font-display:swap;src:url(fonts/hanken-grotesk.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1f22);--ink:light-dark(#13282b,#e8f1ef);--soft:light-dark(#4d6265,#a9bfbd);--shell:light-dark(#edf3f1,#13292d);--card:light-dark(#fff,#1a3439);--line:light-dark(#c4d3cf,#35545a);--link:light-dark(#0b7a74,#6fd3cb);--lagoon:#0b3d42;--sun:#ffc857;--reef:#6fd3cb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Hanken Grotesk',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo{font-family:Archivo,'Hanken Grotesk',system-ui,sans-serif;font-stretch:112%;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.4vw,52px)}h2{font-size:clamp(28px,3.2vw,38px)}h3{font-size:19px;line-height:1.25}
+p{margin:0;max-width:66ch}a{color:var(--link)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.band{padding:clamp(48px,6vw,88px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.shell{background:var(--shell)}
+.dark{background:var(--lagoon);color:#fff}.dark a{color:#fff}
+header{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:700;margin-right:auto}.logo svg{width:34px}
+nav{display:flex;flex-wrap:wrap;gap:0 24px}nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
+.lang{display:flex;gap:4px}.lang button{min-width:44px;min-height:44px;border:0;border-bottom:3px solid transparent;background:none;color:#cfe0df;font:600 16px 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer}.lang [aria-pressed=true]{color:#fff;border-color:var(--sun)}
+.top{padding-block:20px 0}.hero{padding-block:0}
+.intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 56px;align-items:end;padding:clamp(36px,5vw,68px) 0 clamp(32px,4vw,52px)}
+.intro p{color:#cfe0df;font-size:19px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;font-weight:600;text-decoration:none;border:2px solid var(--sun)}
+.dark .btn.main{background:var(--sun);color:#13282b}
+/* Aperçu de la console */
+.app{background:#edf3f1;color:#13282b;border:1px solid #1d5157;border-bottom:0;font-size:15px}
+.app .bar{background:#0b3d42;color:#cfe0df;display:flex;gap:4px;padding:0 24px;overflow:hidden;border-bottom:1px solid #1d5157}
+.app .bar span{flex:none;padding:12px 14px;white-space:nowrap}.app .bar .on{background:#edf3f1;color:#13282b;font-weight:600}
+.app .in{padding:26px 24px 32px;display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.app .in>div{background:#fff;padding:16px 18px}.app .kpi{border-top:4px solid #2a7d3f}
+.app small{display:block;font-size:14px;color:#4d6265}.app b{font:700 26px/1.2 Archivo,sans-serif;font-stretch:112%}
+.app .svc b{font-size:18px}.app .svc svg{width:26px;stroke:#0b7a74;fill:none;stroke-width:1.8;display:block;margin-bottom:18px}
+.head{display:grid;gap:12px;margin-bottom:36px}.head p{color:var(--soft)}
+.uses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 64px}.uses p{color:var(--soft);margin-top:6px}
+.uses>div{border-top:2px solid var(--line);padding-top:18px}
+/* Installation */
+.pick{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px 56px;align-items:start}
+fieldset{border:0;padding:0;margin:0 0 26px}legend{font-weight:600;padding:0;margin-bottom:10px}
+.os{display:flex}.os label{flex:1;cursor:pointer}.os input{position:absolute;opacity:0}
+.os span{display:grid;place-items:center;min-height:46px;border:2px solid var(--link);color:var(--link);font-weight:600}
+.os input:checked+span{background:var(--link);color:var(--bg)}.os input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2px}
+.mod{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.mod input{width:20px;height:20px;accent-color:#0b7a74}.mod small{grid-column:2/-1;color:var(--soft);font-size:14px}
+.mem{background:var(--lagoon);color:#fff;padding:18px}.mem b{font:700 34px/1.1 Archivo,sans-serif;font-stretch:112%;display:block}.mem p{font-size:15px;color:#cfe0df;margin-top:6px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:30px}
+ol p{color:var(--soft);margin-top:4px}
+.code{position:relative;margin-top:12px;background:#08292d;color:#e3f1ef}
+pre{margin:0;padding:54px 18px 18px;overflow-x:auto;font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.code button{position:absolute;top:0;right:0;min-height:44px;padding:0 16px;border:0;background:#1d5157;color:#fff;font:600 14px 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.how>div{background:var(--shell);padding:24px;border-top:4px solid var(--link)}.how p{color:var(--soft);margin-top:8px;font-size:16px}
+details{border-top:2px solid var(--line);padding:4px 0}details:last-child{border-bottom:2px solid var(--line)}
+summary{cursor:pointer;font-weight:600;padding:14px 0;font-size:18px}details p{color:var(--soft);padding-bottom:16px}
+code{font:.9em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.foot{padding-block:32px}.foot>div{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}
+@media(max-width:860px){.intro,.pick,.how{grid-template-columns:minmax(0,1fr)}.app .in{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px 14px}.app .bar{padding:0 14px}}
+@media(max-width:600px){nav{order:1;width:100%}.uses{grid-template-columns:minmax(0,1fr)}.app b{font-size:21px}.app .in>div{padding:14px 12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<div class="band dark top"><header><div class="logo"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="#ffc857" d="M6 7h9a10 10 0 0 1 0 20H6z"/><path fill="#6fd3cb" d="M19 7h9v4h-9zM23 15h5v4h-5zM19 23h9v4h-9z"/></svg>devzone</div>
+<nav aria-label="Sections"><a href="#sert" data-en="What it does">À quoi ça sert</a><a href="#installer" data-en="Install">Installer</a><a href="#utiliser" data-en="Use">Utiliser</a><a href="#questions" data-en="Questions">Questions</a></nav><div class="lang" role="group" aria-label="Langue / Language"><button type="button" id="lang-fr" lang="fr" aria-label="FR, français">FR</button><button type="button" id="lang-en" lang="en" aria-label="EN, English">EN</button></div></header></div>
+<main>
+<div class="band dark hero"><div class="intro"><h1 data-en="Your development platform, on your own machine">Votre plateforme de développement, sur votre machine</h1>
+<div><p data-en="devzone installs GitLab, Nexus, Argo CD and Grafana on your machine. You sign in once, and every tool opens without another password.">devzone installe GitLab, Nexus, Argo CD et Grafana chez vous. Vous vous connectez une fois, et chaque outil s'ouvre sans autre mot de passe.</p>
+<div class="cta"><a class="btn main" href="#installer" data-en="Install devzone">Installer devzone</a><a class="btn" href="#utiliser" data-en="See how to use it">Voir comment l'utiliser</a></div></div></div>
+<div class="app" role="img" aria-label="Aperçu de l'accueil de la console devzone : plateforme opérationnelle et quatre services ouverts">
+<div class="bar"><span class="on" data-en="Home">Accueil</span><span>Services</span><span data-en="Health">Santé</span><span>Applications</span><span data-en="Resources">Ressources</span><span data-en="Activity">Activité</span></div>
+<div class="in" id="app"></div></div>
+</div>
+
+<section class="band" id="sert"><div class="head"><h2 data-en="What devzone does">À quoi sert devzone</h2><p data-en="Setting up a code forge, a package repository and a deployment tool yourself takes days. Then you have to connect them and watch over them. devzone does it for you.">Monter soi-même une forge, un dépôt de paquets et un outil de déploiement prend des jours, puis il faut les relier et les surveiller. devzone s'en charge.</p></div>
+<div class="uses">
+<div><h3 data-en="One sign-in">Une seule connexion</h3><p data-en="Your devzone account opens every service you have access to.">Le compte devzone ouvre tous les services auxquels vous avez droit.</p></div>
+<div><h3 data-en="Access managed in one place">Des accès gérés au même endroit</h3><p data-en="The administrator decides in the console who uses what, without going into each tool.">L'administrateur choisit dans la console qui utilise quoi, sans passer dans chaque outil.</p></div>
+<div><h3 data-en="Failures caught early">Des pannes vues tôt</h3><p data-en="devzone watches the services, restores lost sign-in settings and alerts you if it cannot.">devzone surveille les services, remet en place les réglages de connexion perdus et vous alerte s'il n'y arrive pas.</p></div>
+<div><h3 data-en="Your data stays with you">Vos données restent chez vous</h3><p data-en="Code, packages and accounts are stored on your machine, not with a hosting provider.">Le code, les paquets et les comptes sont stockés sur votre machine, pas chez un hébergeur.</p></div>
+</div></section>
+
+<section class="band shell" id="installer"><div class="head"><h2 data-en="Install devzone">Installer devzone</h2><p data-en="Choose your system and your services, and the command adapts. You can add or remove a service later from the console.">Choisissez votre système et vos services : la commande s'adapte. Vous pourrez ajouter ou retirer un service plus tard depuis la console.</p></div>
+<div class="pick"><div>
+<fieldset class="os-set"><legend data-en="Your system">Votre système</legend><div class="os"><label><input type="radio" name="os" id="os-mac" value="mac" checked><span>macOS</span></label><label><input type="radio" name="os" id="os-linux" value="linux"><span>Linux</span></label></div></fieldset>
+<fieldset id="mods"><legend data-en="Your services">Vos services</legend></fieldset>
+<div class="mem" aria-live="polite"><span data-en="Memory given to devzone">Mémoire donnée à devzone</span><b id="mem"></b><p data-en="Your system must keep at least 4 GB more. Allow 40 GB of free disk space.">Votre système doit en garder au moins 4 Go de plus. Prévoyez 40 Go de disque libre.</p></div>
+</div><ol id="steps"></ol></div></section>
+
+<section class="band" id="utiliser"><div class="head"><h2 data-en="Using devzone day to day">Utiliser devzone au quotidien</h2><p data-en="Everything happens in the console, at &lt;code&gt;https://devzone.internal&lt;/code&gt;.">Tout se passe dans la console, à l'adresse <code>https://devzone.internal</code>.</p></div>
+<div class="how">
+<div><h3 data-en="Open a tool">Ouvrir un outil</h3><p data-en="In Services, click GitLab, Nexus or Grafana. It opens with your session.">Dans Services, cliquez sur GitLab, Nexus ou Grafana. Il s'ouvre avec votre session.</p></div>
+<div><h3 data-en="Invite someone">Inviter quelqu'un</h3><p data-en="In Members, add the person, then tick the services they can open.">Dans Membres, ajoutez la personne puis cochez les services qu'elle peut ouvrir.</p></div>
+<div><h3 data-en="Add a service">Ajouter un service</h3><p data-en="In Services, click Install. The console shows the memory needed before it starts.">Dans Services, cliquez sur Installer. La console indique la mémoire nécessaire avant de commencer.</p></div>
+<div><h3 data-en="Check the state">Suivre l'état</h3><p data-en="Home shows what needs your attention. Health and Activity give the details.">L'accueil montre ce qui demande votre attention. Santé et Activité donnent le détail.</p></div>
+<div><h3 data-en="Update">Mettre à jour</h3><p data-en="A banner announces new versions. You decide when to update, in Settings, Updates.">Un bandeau annonce les nouvelles versions. Vous décidez du moment dans Configuration, Mises à jour.</p></div>
+<div><h3 data-en="Remove a service">Retirer un service</h3><p data-en="Click Uninstall. Its data is kept, unless you ask to erase it.">Cliquez sur Désinstaller. Ses données sont gardées, sauf si vous demandez de les effacer.</p></div>
+</div></section>
+
+<section class="band shell" id="questions"><div class="head"><h2 data-en="Common questions">Questions fréquentes</h2></div><div>
+<details open><summary data-en="Is my machine powerful enough?">Ma machine est-elle assez puissante ?</summary><p data-en="You need at least 4 processors and 16 GB of memory. That is enough for the console with GitLab, or with Nexus and metrics. For every service, allow 24 GB. devzonectl checks your machine and stops before changing anything if it is not enough.">Il faut au moins 4 processeurs et 16 Go de mémoire. C'est assez pour la console avec GitLab, ou avec Nexus et les métriques. Pour tous les services, comptez 24 Go. devzonectl vérifie votre machine et refuse avant de rien changer si elle ne suffit pas.</p></details>
+<details><summary data-en="I already have a Kubernetes cluster. Can I use it?">J'ai déjà un cluster Kubernetes. Puis-je l'utiliser ?</summary><p data-en="Yes, with &lt;code&gt;devzonectl console install&lt;/code&gt; and cluster administrator rights. &lt;a href=&quot;https://github.com/SimBienvenueHoulBoumi/devzone-agent#console-autonome-devzonectl-console-install&quot;&gt;Read the documentation&lt;/a&gt; (in French).">Oui, avec <code>devzonectl console install</code> et les droits d'administrateur du cluster. <a href="https://github.com/SimBienvenueHoulBoumi/devzone-agent#console-autonome-devzonectl-console-install">Lire la documentation</a>.</p></details>
+<details><summary data-en="Why am I asked for my password?">Pourquoi mon mot de passe est-il demandé ?</summary><p data-en="It is needed for three settings: the devzone addresses, the certificate that avoids the browser warning, and access through the usual web ports. Everything stays on your machine. Your system asks for the password, devzone never sees it.">Il sert à trois réglages : les adresses de devzone, le certificat qui évite l'avertissement du navigateur, et l'accès par les ports habituels du web. Tout reste sur votre machine. C'est votre système qui demande le mot de passe, devzone ne le voit pas.</p></details>
+<details><summary data-en="How do I stop or delete devzone?">Comment arrêter ou supprimer devzone ?</summary><p data-en="&lt;code&gt;devzonectl stop&lt;/code&gt; stops everything and loses nothing, &lt;code&gt;devzonectl up&lt;/code&gt; starts it again. Run &lt;code&gt;devzonectl up&lt;/code&gt; after restarting your machine too. &lt;code&gt;devzonectl delete&lt;/code&gt; deletes the platform and all its data, for good."><code>devzonectl stop</code> arrête tout sans rien perdre, <code>devzonectl up</code> redémarre. Faites aussi <code>devzonectl up</code> après un redémarrage de votre machine. <code>devzonectl delete</code> supprime la plateforme et toutes ses données, sans retour possible.</p></details>
+</div></section>
+</main>
+
+<footer class="band dark foot"><div><span class="logo">devzone</span><a href="https://github.com/SimBienvenueHoulBoumi/devzone-agent" data-en="Source code">Code source</a><a href="https://github.com/SimBienvenueHoulBoumi/devzone-agent/releases" data-en="Releases">Versions</a><a href="https://github.com/SimBienvenueHoulBoumi/devzone-agent/issues" data-en="Report a problem">Signaler un problème</a></div></footer>
+<script>{
+const $=i=>document.getElementById(i);
+// Langue : choix gardé par le navigateur, sinon langue du navigateur ; le français du HTML sert d'original.
+let en=!/^fr/i.test(navigator.language);
+try{const l=localStorage.getItem('devzone-lang');if(l)en=l=='en'}catch{}
+const t=(f,e)=>en?e:f, texts=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.innerHTML,e.dataset.en]);
+const ico={gitlab:'M8 7l-5 5 5 5M16 7l5 5-5 5M13 5l-2 14',nexus:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',argo:'M6 4v12M6 20a2 2 0 100-4 2 2 0 000 4zM18 8a2 2 0 100-4 2 2 0 000 4zM18 8c0 6-12 3-12 8',graf:'M4 4v16h16M8 15l4-5 3 3 5-7'};
+const app=()=>$('app').innerHTML=[[t('Plateforme','Platform'),t('Saine','Healthy')],['Applications','14/14'],[t('À traiter','To handle'),'0'],[t('Mémoire','Memory'),t('52 %','52%')]].map(([a,b])=>`<div class="kpi"><small>${a}</small><b>${b}</b></div>`).join('')
++[['gitlab','GitLab',t('Code et intégration','Code and CI')],['nexus','Nexus',t('Paquets','Packages')],['argo','Argo CD',t('Déploiements','Deployments')],['graf','Grafana',t('Métriques','Metrics')]].map(([i,n,d])=>`<div class="svc"><svg viewBox="0 0 24 24"><path d="${ico[i]}"/></svg><b>${n}</b><small>${d}</small></div>`).join('');
+const mods=[['gitlab','GitLab','Dépôts Git et intégration continue',5,1,'GitLab','Git repositories and continuous integration'],['nexus','Nexus','Paquets Maven, npm et PyPI',3,0,'Nexus','Maven, npm and PyPI packages'],['monitoring','Métriques et alertes','Tableaux de bord Grafana',2,0,'Metrics and alerts','Grafana dashboards']];
+$('mods').insertAdjacentHTML('beforeend',mods.map(([k,,,,on])=>`<label class="mod"><input type="checkbox" id="m-${k}" ${on?'checked':''}><b></b><span></span><small></small></label>`).join(''));
+function draw(){
+ const mac=$('os-mac').checked, sel=mods.filter(m=>$('m-'+m[0]).checked), gb=6+sel.reduce((t,m)=>t+m[3],0);
+ $('mem').textContent=gb+t(' Go',' GB');
+ mods.forEach(([k,n,d,g,,ne,de])=>{const [b,m,i]=$('m-'+k).parentNode.querySelectorAll('b,span,small');b.textContent=t(n,ne);m.textContent=g+t(' Go',' GB');i.textContent=t(d,de)});
+ const steps=[
+ [t('Préparer la machine','Prepare the machine'),mac?t('Il faut Homebrew, qui installe le reste. Cette commande affiche sa version si vous l\'avez déjà.','You need Homebrew, which installs the rest. This command prints its version if you already have it.')
+  :t('Il faut Docker, utilisable sans sudo. Cette commande doit répondre sans erreur.','You need Docker, usable without sudo. This command must answer without an error.'),mac?'brew --version':'docker info',
+  mac?['https://brew.sh',t('Installer Homebrew','Install Homebrew')]:['https://docs.docker.com/engine/install/',t('Installer Docker','Install Docker')]],
+ [t("Installer l'outil devzonectl",'Install the devzonectl tool'),t("Le script vérifie l'empreinte du fichier téléchargé.",'The script checks the fingerprint of the downloaded file.'),'curl -fsSL https://raw.githubusercontent.com/SimBienvenueHoulBoumi/devzone-agent/main/scripts/install.sh | sh\nexport PATH="$HOME/.local/bin:$PATH"'],
+ [t('Installer devzone','Install devzone'),sel.length?t('Il montre ce qu\'il va changer et attend votre accord. Comptez 10 à 30 minutes selon votre connexion et vos services. S\'il est interrompu, relancez la commande : elle reprend.','It shows what it will change and waits for your approval. Allow 10 to 30 minutes depending on your connection and services. If it is interrupted, run the command again: it resumes.')
+  :t('Il montre ce qu\'il va changer et attend votre accord. Comptez environ 10 minutes. S\'il est interrompu, relancez la commande : elle reprend.','It shows what it will change and waits for your approval. Allow about 10 minutes. If it is interrupted, run the command again: it resumes.'),
+  'devzonectl up'+(sel.length?' --modules '+sel.map(m=>m[0]).join(','):'')],
+ [t('Se connecter','Sign in'),t('Cette commande affiche le mot de passe du premier compte, admin@devzone.zitadel.devzone.internal. Ouvrez ensuite la console.','This command prints the password of the first account, admin@devzone.zitadel.devzone.internal. Then open the console.'),'devzonectl password',['https://devzone.internal','https://devzone.internal']]];
+ $('steps').innerHTML=steps.map(([h,p,,l],i)=>`<li><h3>${i+1}. ${h}</h3><p>${p}${l?` <a href="${l[0]}">${l[1]}</a>`:''}</p><div class="code"><button type="button" >${t('Copier','Copy')}</button><pre tabindex="0"></pre></div></li>`).join('');
+ document.querySelectorAll('#steps pre').forEach((e,i)=>e.textContent=steps[i][2]);
+}
+$('installer').addEventListener('change',draw);
+$('steps').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const pre=b.nextElementSibling;
+ try{await navigator.clipboard.writeText(pre.textContent);b.textContent=t('Copié','Copied')}catch{getSelection().selectAllChildren(pre);b.textContent=t('Sélectionné','Selected')}
+ setTimeout(()=>b.textContent=t('Copier','Copy'),1800)});
+function show(){
+ document.documentElement.lang=en?'en':'fr';
+ document.title=t('devzone : votre plateforme de développement, sur votre machine','devzone: your development platform, on your own machine');
+ document.querySelector('meta[name=description]').content=t('devzone installe GitLab, Nexus, Argo CD et Grafana sur votre machine, avec une seule connexion et une console pour tout gérer.','devzone installs GitLab, Nexus, Argo CD and Grafana on your machine, with one sign-in and one console to manage everything.');
+ texts.forEach(([e,f,x])=>e.innerHTML=en?x:f);
+ document.querySelector('.app').setAttribute('aria-label',t("Aperçu de l'accueil de la console devzone : plateforme opérationnelle et quatre services ouverts",'Preview of the devzone console home page: healthy platform and four open services'));
+ $('lang-fr').setAttribute('aria-pressed',!en);$('lang-en').setAttribute('aria-pressed',en);
+ app();draw();
+}
+for(const l of ['fr','en'])$('lang-'+l).addEventListener('click',()=>{en=l=='en';try{localStorage.setItem('devzone-lang',l)}catch{}show()});
+show();
+}</script></body></html>

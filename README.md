@@ -1,2 +1,14 @@
 # devzone-site
-devzone website: what it does, how to install it, how to use it
+
+The devzone website: what devzone does, how to install it, how to use it. One page, in French and English.
+
+- `site/` is published as it is: one `index.html`, two fonts, no build step, no tracking, no cookies.
+- Each English text sits beside the French one, in `data-en`; texts made by the script use `t(french, english)`.
+- `npm ci && npm test` runs the checks (needs `npx playwright install chromium` once). To look at the page: `python3 -m http.server --directory site`.
+
+## Publication
+
+The `site` workflow publishes `main` on GitHub Pages once the repository variable `SITE_LIVE` is `true` and Pages uses
+GitHub Actions as its source. Before that, `devzonectl up` must be released and a licence chosen.
+
+The fonts, Archivo and Hanken Grotesk, are under the SIL Open Font License (`site/fonts/OFL-*.txt`).
