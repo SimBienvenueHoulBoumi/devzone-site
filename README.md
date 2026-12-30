@@ -9,6 +9,11 @@ The devzone website: what devzone does, how to install it, how to use it. One pa
 ## Publication
 
 The `site` workflow publishes `main` on GitHub Pages once the repository variable `SITE_LIVE` is `true` and Pages uses
-GitHub Actions as its source. Before that, `devzonectl up` must be released and a licence chosen.
+GitHub Actions as its source. Before that, `devzonectl up` must be released.
 
 The fonts, Archivo and Hanken Grotesk, are under the SIL Open Font License (`site/fonts/OFL-*.txt`).
+
+## Licence
+
+[Business Source License 1.1](LICENSE): free to use, production included; not to be sold or offered to third parties as a
+service. Each version becomes Apache 2.0 four years after its publication.
