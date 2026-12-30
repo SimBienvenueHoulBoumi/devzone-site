@@ -1,5 +1,7 @@
 # devzone-site
 
+**https://simbienvenuehoulboumi.github.io/devzone-site/**
+
 The devzone website: what devzone does, how to install it, how to use it. One page, in French and English.
 
 - `site/` is published as it is: one `index.html`, two fonts, no build step, no tracking, no cookies.
@@ -8,8 +10,8 @@ The devzone website: what devzone does, how to install it, how to use it. One pa
 
 ## Publication
 
-The `site` workflow publishes `main` on GitHub Pages once the repository variable `SITE_LIVE` is `true` and Pages uses
-GitHub Actions as its source. Before that, `devzonectl up` must be released.
+The `site` workflow checks `main`, then publishes it on GitHub Pages. Setting the repository variable `SITE_LIVE` to
+anything but `true` stops new publications.
 
 The fonts, Archivo and Hanken Grotesk, are under the SIL Open Font License (`site/fonts/OFL-*.txt`).
 
