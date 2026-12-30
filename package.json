@@ -1,6 +1,7 @@
 {
   "name": "devzone-site",
   "private": true,
+  "license": "BUSL-1.1",
   "description": "Checks of the devzone website; the site itself has no build step",
   "scripts": { "test": "playwright test" },
   "devDependencies": { "@axe-core/playwright": "4.14.1", "@playwright/test": "1.66.1" }
