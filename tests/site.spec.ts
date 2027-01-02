@@ -49,6 +49,9 @@ test("the command and the memory follow the choices, in both languages", async (
   await expect(page.locator("pre").first()).toHaveText("docker info");
   await page.getByRole("checkbox", { name: "Nexus" }).uncheck();
   await expect(up(page)).toHaveText("devzonectl up");
+  for (const name of ["PostgreSQL", "MySQL", "MongoDB", "RabbitMQ", "Kafka"]) await page.getByRole("checkbox", { name }).check();
+  await expect(up(page)).toHaveText("devzonectl up --modules postgresql,mysql,mongodb,rabbitmq,kafka");
+  await expect(page.locator("#mem")).toHaveText("11 Go");
 });
 
 test("a command can be copied", async ({ page, context }) => {
